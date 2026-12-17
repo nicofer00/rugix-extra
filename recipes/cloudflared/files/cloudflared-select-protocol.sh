@@ -33,9 +33,9 @@ resolve_edge_ip() {
     fi
     if [ -z "${ip}" ]; then
         ip="${EDGE_FALLBACK_IP}"
-        echo "cloudflared-select-protocol: DNS for ${EDGE_HOST} failed; using ${ip}"
+        echo "cloudflared-select-protocol: DNS for ${EDGE_HOST} failed; using ${ip}" >&2
     else
-        echo "cloudflared-select-protocol: edge ${EDGE_HOST} -> ${ip}"
+        echo "cloudflared-select-protocol: edge ${EDGE_HOST} -> ${ip}" >&2
     fi
     printf '%s\n' "${ip}"
 }
@@ -68,7 +68,7 @@ try:
     try:
         sock.recvfrom(64)
     except socket.timeout:
-        pass
+        sys.exit(1)
     sys.exit(0)
 except OSError:
     sys.exit(1)

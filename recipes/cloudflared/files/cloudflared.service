@@ -20,7 +20,8 @@ Type=notify
 TimeoutStartSec=0
 ExecCondition=/usr/bin/test -e /var/lib/cloudflared/tunnel.token
 ExecStartPre=/usr/lib/cloudflared/cloudflared-select-protocol.sh
-ExecStart=/bin/sh -c 'set -a; . /run/cloudflared/protocol.env; set +a; exec /usr/bin/cloudflared tunnel --no-autoupdate --protocol "${PROTOCOL}" run --token-file /var/lib/cloudflared/tunnel.token'
+EnvironmentFile=-/run/cloudflared/protocol.env
+ExecStart=/usr/bin/cloudflared tunnel --no-autoupdate --protocol ${PROTOCOL} run --token-file /var/lib/cloudflared/tunnel.token
 Restart=on-failure
 RestartSec=5s
 

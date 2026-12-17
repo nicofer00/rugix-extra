@@ -51,6 +51,8 @@ TUNNEL_ID_FILE="/var/lib/cloudflared/tunnel.id"
 HOSTNAME_FILE="/var/lib/cloudflared/hostname"
 STATE_DIR="/var/lib/cloudflared"
 CONFIG_YAML="/etc/cloudflared/config.yaml"
+ERR_DNS_RECORD_DUPLICATE="81057" # Cannot add A record - Record already exists
+ERR_DNS_RECORD_CONFLICT="81053" # An A, AAAA or CNAME record already exists with that host
 
 mkdir -p "${STATE_DIR}"
 chmod 700 "${STATE_DIR}"
@@ -279,7 +281,7 @@ ensure_dns() {
 
     error_code="$(echo "${dns_resp}" | jq -r '.errors[0].code // empty')"
     # 81053 / 81057: record already exists for this hostname — reconcile.
-    if [ "${error_code}" != "81057" ] && [ "${error_code}" != "81053" ]; then
+    if [ "${error_code}" != "${ERR_DNS_RECORD_DUPLICATE}" ] && [ "${error_code}" != "${ERR_DNS_RECORD_CONFLICT}" ]; then
         echo "cloudflared-provision: failed to create DNS record for ${hostname}: ${dns_resp}" >&2
         return 1
     fi
